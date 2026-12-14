@@ -71,12 +71,24 @@
                 short_hash: function (vars = []) { return {"$short_hash": [vars]}; },
                 id_hash: function (vars = []) { return {"$id_hash": [vars]}; },
                 sign_verify: function (obj = null, public_key = '', signature = '') { return {"$sign_verify": [obj, public_key, signature]}; },
+                count: function (value = []) { return {"$count": [value]}; },
 
                 /* ChainOperator */
                 get_block: function (target, full) { return {"$get_block": [target, full]}; },
                 get_resource_block: function (target, full) { return {"$get_resource_block": [target, full]}; },
                 get_transaction: function (target) { return {"$get_transaction": [target]}; },
                 list_universal: function (attr, page, count) { return {"$list_universal": [attr, page, count]}; },
+                list_block: function (page, count, sort) { return {"$list_block": [page, count, sort]}; },
+                block_count: function () { return {"$block_count": []}; },
+                list_transaction: function (count) { return {"$list_transaction": [count]}; },
+                transaction_count: function () { return {"$transaction_count": []}; },
+                get_code: function (type, target) { return {"$get_code": [type, target]}; },
+                list_code: function (page, count) { return {"$list_code": [page, count]}; },
+                code_count: function () { return {"$code_count": []}; },
+                list_resource_block: function (page, count, sort) { return {"$list_resource_block": [page, count, sort]}; },
+                resource_block_count: function () { return {"$resource_block_count": []}; },
+                get_blocks: function (target, full) { return {"$get_blocks": [target, full]}; },
+                get_resource_blocks: function (target, full) { return {"$get_resource_blocks": [target, full]}; },
             },
 
             Contract: function (writer, nonce) {
@@ -144,13 +156,11 @@
                                         "ctype": method.type(),
                                         "target": method.mid()
                                     }), sign.privateKey()).then(function (code) {
-                                        for (let i in code.data) {
-                                            if (code.data[i] === null) {
-                                                console.log("Failed. Resending code... " + thash);
-                                                broadcast(method);
-                                            } else {
-                                                console.log("Success! " + thash);
-                                            }}
+                                        if (code.data) {
+                                            console.log("Success! " + thash);
+                                        } else {
+                                            console.log("Failed. " + thash);
+                                        }
                                     })
                                 } else {
                                     setTimeout(check, 2000);
@@ -163,8 +173,7 @@
                                 console.log(rs.data);
                                 setTimeout(check, 2000);
                             } else if (rs.code !== 999) {
-                                console.log("Failed. Resending code... " + thash);
-                                broadcast(method);
+                                console.log("Failed. " + thash);
                             } else {
                                 console.dir(rs);
                             }
@@ -585,6 +594,12 @@
 
                     return json.replaceAll('/', '\\/');
                 }
+            },
+
+            getStatus: function (method, root_space = enc.hash('Fiat lux. ')) {
+                let id = method.writer() === enc.ZERO_ADDRESS ? enc.idHash([ method.name(), method.space() ]) : method.mid();
+
+                return rpc.inspect(enc.statusKey(enc.ZERO_ADDRESS, root_space, method.type(), id), 'local');
             },
 
             parametersValidity(object) {

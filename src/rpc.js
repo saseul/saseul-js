@@ -128,6 +128,10 @@
                 return this.get('round', { chain_type: "all" });
             },
 
+            inspect: function (key, type = 'universal') {
+                return this.get('inspect', { type: type, key: key });
+            },
+
             bestRound: function () {
                 return new Promise((resolve, reject) => {
                     this.all("GET", 'round', { chain_type: "all" }).then(r => {

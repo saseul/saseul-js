@@ -110,7 +110,7 @@
                     return false;
                 }
 
-                return !isNaN(Number(number)) && Number(number) !== Infinity && !/^0[0-9a-fA-F]+$/.test(n);
+                return !isNaN(Number(number)) && Number(number) !== Infinity && !/^0[0-9a-fA-F]+$/.test(number);
             },
 
             wrappedEndpoint: function (endpoint) {

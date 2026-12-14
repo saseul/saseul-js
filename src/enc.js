@@ -75,6 +75,10 @@
                 return this.spaceId(writer, space);
             },
 
+            statusKey: function (writer, space, attr, key) {
+                return this.crypto('SHA256', writer + space + attr) + key;
+            },
+
             txHash: function (tx) {
                 return this.timeHash(this.hash(tx), tx.timestamp);
             },
@@ -94,7 +98,7 @@
                         name: code.name ?? '',
                         writer: code.writer ?? '',
                         type: code.type ?? '',
-                        version: code.version ?? '0',
+                        version: code.version ?? '1',
                         parameters: code.parameters ?? {},
                         nonce: code.nonce ?? '',
                     }
@@ -104,7 +108,7 @@
                         name: code.n ?? '',
                         writer: code.w ?? '',
                         type: code.t ?? '',
-                        version: code.v ?? '0',
+                        version: code.v ?? '1',
                         parameters: code.p ?? {},
                         nonce: code.s ?? '',
                     }
